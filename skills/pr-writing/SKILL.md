@@ -82,9 +82,19 @@ change needs it.
 
 ## What each section does
 
-**Background** explains what the relevant part of the system is, why it exists,
-and how it works today, so the change makes sense. Use it when the Summary would
-otherwise depend on context the reviewer lacks. A few sentences is typical.
+**Background** establishes the broader situation that makes the change
+necessary. If the reviewer needs project context, explain the capability or
+workflow and what its users need to do before its credentials, records, or
+feature flags. Then explain the relevant relationships and the current
+limitation. For example, introduce how users choose a document version before
+you explain how an export worker retrieves it. Use a short introductory
+paragraph or a Background section as needed.
+
+For work within a broader migration, name the migration or initiative when
+the sources identify one. Explain the assumption the system makes today, what
+the project needs instead, and which part this PR changes. Connect the local
+mechanism or failure to that transition. Keep the scope clear: a prerequisite
+for a capability does not mean this PR delivers the whole capability.
 
 **Summary** tells the reviewer what the PR changes. Identify the independent
 major changes before writing it. Lead with the behavior or capability, such as
@@ -282,7 +292,13 @@ it describes when you split or shorten it.
 
 Then check the whole draft:
 
-- After the first paragraph, can a reviewer say what work the PR represents?
+- After the introductory context and Summary, can a reviewer explain the
+  change and why the project needs it?
+- If the reviewer needs project context, does the introduction establish the workflow
+  and user goal before the mechanism it changes?
+- For work within a named migration or initiative, does the introduction name
+  it and explain the old assumption, what the project needs instead, and which
+  part this PR changes?
 - Does the Summary cover each major change, or is one disclosed only in Risks
   or Notes? Check against the changes you identified before drafting.
 - Does every section earn its place?
