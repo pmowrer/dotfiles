@@ -18,6 +18,9 @@ differ because the changes differ. Pick the shape the change calls for.
 9. Sentence-level rewrites
 10. A one-line flag change that enables a capability
 11. New API operations at a glance
+12. Why a special object needs a separate operation
+13. A user action before credential mechanics
+14. Connect a local migration to the larger project
 
 ---
 
@@ -441,3 +444,81 @@ operations in the diff. A small table makes that surface visible:
 - State a shared access rule once. Add a column when permissions or scope
   differ across operations. For a request sequence or relationship, a small
   diagram may answer the question better than a table.
+
+
+---
+
+## 12. Why a special object needs a separate operation
+
+In this fictional change, built-in notification templates have fixed subjects
+and message bodies. Administrators can change their recipients. Custom templates
+also allow subject and body edits. The PR adds data-model methods for both kinds.
+
+This draft names the special operation before explaining why it exists:
+
+> Add data-model operations for custom templates and a separate recipient-update
+> operation for built-in templates.
+
+Introduce the distinction first:
+
+> The product supplies notification templates with fixed subjects and message
+> bodies. Administrators can choose who receives those messages. This PR adds
+> `NotificationTemplate.replace_recipients` for built-in templates, alongside
+> create, edit, and delete operations for custom templates.
+
+The reader learns what stays fixed and what the caller can change before the
+operation appears. Naming a built-in template alone would not explain that
+boundary. Use the distinctions the source establishes, not this example's fields.
+
+
+---
+
+## 13. A user action before credential mechanics
+
+This fictional document product lets users join several workspaces. Its API
+still checks permissions only in a user's default workspace. A credential
+lookup change supports the wider Document Sharing project.
+
+This opening gives the structure and then jumps to the mechanism:
+
+> Document Sharing supports several workspaces. API keys identify a workspace,
+> but the gateway checks the key owner's default-workspace permissions.
+
+State the user's action before the credential:
+
+> Document Sharing lets users collaborate on documents in workspaces they join.
+> A user in workspace A needs to use the API to read documents in workspace B,
+> where they also have access. This PR makes the gateway authenticate an API key
+> with the owner's permissions in the workspace associated with that key.
+
+Both openings name the project. The second explains what a person needs to do
+before introducing the key or permission lookup. Use the actual action and
+access limits from the sources; a need to obtain a credential does not supply
+the user's goal.
+
+---
+
+## 14. Connect a local migration to the larger project
+
+In this fictional change, Portfolio brings records from several projects into
+one dashboard. The client cache keeps one current-project record. The PR
+replaces it with a record per project ID. A planned budget report will use the
+cache; this PR does not ship that report.
+
+This opening names the project, a collision, and a future consumer:
+
+> Portfolio needs a budget report across projects. The client cache stores one
+> current project, so responses can overwrite each other. This PR keys project
+> records by ID and prepares the cache for the report.
+
+Explain how the local change supports the project's architectural change:
+
+> Portfolio replaces a dashboard scoped to one project with a view across
+> several projects. This PR makes the client cache support that transition:
+> it stores a separate record for each project instead of one current-project
+> record. Responses for different projects can then coexist. The planned
+> budget report will use this foundation.
+
+The second opening states why this layer needs to change as the wider project
+changes. The report supplies a concrete consumer. Use the transition and scope
+the sources establish; the example does not justify a broader migration claim.

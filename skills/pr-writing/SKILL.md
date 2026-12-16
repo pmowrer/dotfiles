@@ -43,6 +43,21 @@ does not establish shipped behavior. Treat an existing PR body as a source of
 links and still-valid facts, not as a shape to preserve. When feedback rejects
 its focus, rebuild the description rather than line-editing it.
 
+Before drafting work within a larger initiative, make a brief evidence outline:
+
+- The user or caller capability the initiative needs, using the parent context
+  as well as the immediate ticket.
+- The assumption the system makes today and what the initiative needs instead.
+- The part of that transition this PR implements.
+- Any separate work that depends on this PR, with its current or planned status.
+
+Ground each point in the supplied evidence; leave unsupported points out. Use
+this outline to shape the introduction before describing the local mechanism.
+An example from the immediate ticket illustrates the project goal; it may not
+explain the whole architectural transition. When this PR enables later work,
+name that connection so the reviewer understands its purpose while keeping
+this PR's delivered scope clear. The outline does not dictate section headings.
+
 For a stacked PR, describe only this PR's delta. GitHub already shows the stack
 order, base, and dependencies, so don't restate them. A prior PR may appear when
 it supplies context the reader needs, for example "#123 added X, including Y.
@@ -82,9 +97,23 @@ change needs it.
 
 ## What each section does
 
-**Background** explains what the relevant part of the system is, why it exists,
-and how it works today, so the change makes sense. Use it when the Summary would
-otherwise depend on context the reviewer lacks. A few sentences is typical.
+**Background** establishes the broader situation that makes the change
+necessary. If the reviewer needs project context, explain the capability or
+workflow and what its users need to do before its credentials, records, or
+feature flags. Then explain the relevant relationships and the current
+limitation. For example, introduce how users choose a document version before
+you explain how an export worker retrieves it. Use a short introductory
+paragraph or a Background section as needed.
+
+When object types have different operations, explain the distinction before
+the first operation that depends on it, including in the Summary. Say what
+defines the type, what stays fixed, and what the caller can change. A familiar
+label alone does not explain why an operation needs its own path.
+
+For work within a broader migration, name the initiative and explain its
+transition before narrowing to the local mechanism or failure. Preserve the
+connection to separate dependent work from the evidence outline; making a
+capability possible does not mean this PR delivers the whole capability.
 
 **Summary** tells the reviewer what the PR changes. Identify the independent
 major changes before writing it. Lead with the behavior or capability, such as
@@ -95,7 +124,9 @@ don't pack them into the opening sentence to meet a sentence count.
 Describe an intended capability in terms of what users or callers can now do,
 including material changes in which data they can see. A lookup or source change
 alone may not explain that effect. Put the capability here even when a Risk also
-discusses it.
+discusses it. If this PR supplies a lower-level building block, name its callers
+and what they can do; keep the later user workflow separate. Name the permission
+boundary when the change reveals data about other users.
 
 A switch in the source the code reads, the service it calls, or the messages it
 consumes changes how the system works. Name that switch here, with the real
@@ -110,9 +141,10 @@ the background it needs, not a bare dependency such as "Builds on #123 by…".
 For a large diff, "most of the diff is new integration tests" can orient the
 reader. Don't count lines or list files.
 
-**Why** gives the concrete need. Name the scenario that fails or can't happen
-today, or show how the change fits the larger initiative, in terms a
-product-aware engineer recognizes. Ground it in one real case from the code,
+**Why** leads with the user or caller goal that makes the work necessary.
+Explain the scenario that fails or cannot happen today, or how the change
+advances the larger initiative. Put the main need before a special case,
+built-in object, or implementation detail. Ground it in one real case from the code,
 tests, or ticket, such as a specific action, request, or record the change
 affects. A category on its own, such as "some users lose access", draws "Like
 what?". A Why that restates the implementation is a Summary. If the design
@@ -130,12 +162,32 @@ real artifacts:
   `# comment` saying what each new or changed field means. Let the block carry
   the schema. After it, add at most one plain sentence on what it enforces;
   don't restate its keys, constraints, or triggers in prose.
-- Allowed and rejected combinations go in a matrix table.
-- When API operations are central to the change, show the new or changed
-  surface in a compact table: method or operation, route, and what it does or
-  returns. Add caller or scope distinctions where they matter. Use actual
-  routes from the diff; leave exhaustive parameters and schemas to the API
-  reference. This table explains the contract, rather than inventorying files.
+- Allowed and rejected combinations go in a matrix table. Make caller or
+  object types a row or column when they change the outcome. Keep the
+  important rejected cases in the matrix, not only in prose below it.
+  When a whole category is unsupported, say "None" or "Not supported";
+  naming one excluded subtype leaves the rest of the category unspecified.
+  An unchanged exclusion belongs in that matrix when it limits the new
+  capability, even if this PR does not change that type's behavior.
+- When callers need to learn new or changed API operations, show their
+  contract in a compact table: the actual operation name, what callers use it
+  for, and important limits. For protected operations, map permissions to
+  actions and preserve implications between permissions. Name caller options
+  that change the operation's scope and state their defaults.
+  This includes library and data-model methods as
+  well as HTTP or GraphQL APIs. For permission or assignment changes through
+  existing operations, the allowed/rejected matrix explains the contract;
+  add an operation table only if callers also need to learn a new calling
+  interface. Add routes only for operations that have them. Identify the
+  layer the PR changes so a library method does not imply a network API or UI
+  feature. Leave exhaustive parameters and schemas to the API reference.
+  Include companion operations callers must invoke to use a listed operation
+  safely, such as reading and locking an object before a write. Internal helper
+  changes alone do not justify an operation inventory.
+  When several interfaces share a model, state their caller scopes separately.
+  Describe ownership in relation to the caller; saying an object is owned does
+  not establish which caller may operate on it. Storage support for a relationship does not establish that every API can
+  write it.
 - Use a small diagram when relationships or request flow are the main thing
   to understand. Choose the artifact that answers the reviewer's question.
 - An example uses real rows or values taken from the code, fixtures, or tests.
@@ -212,6 +264,9 @@ and restatements of the Summary's or Why's claims don't belong.
   or what it covers, such as which credential, which kind of account, or which
   flag state: "with self-service exports enabled, signed-in users can export
   search results; API keys cannot start exports", not "clients can export".
+  Before extending an example with "the same rule applies" to another actor
+  or object type, check that type's limits independently. A shared code path
+  does not establish the same permissions.
 - Use the system's real names consistently. Introduce each term or identifier
   before relying on it. Don't coin labels while drafting ("resolver", "cache
   roles", "target-aware source"). A word inside an identifier isn't a term the
@@ -250,7 +305,9 @@ reread the draft and delete:
   surface; a boundary table can clarify allowed and rejected combinations.
   Cut prose that repeats the table rather than cutting the table for brevity.
 - Risks, notes, and test-plan items that fail the tests above.
-- Sentences that repeat an earlier section.
+- Sentences that repeat an earlier section without adding needed context.
+  When several API rows share a caller requirement, state it once beside the
+  table; keep different requirements in their rows.
 - Background the reviewer already has.
 
 Then read what remains. The Summary, Why, and explanatory sections should still
@@ -282,12 +339,39 @@ it describes when you split or shorten it.
 
 Then check the whole draft:
 
-- After the first paragraph, can a reviewer say what work the PR represents?
+- After the introductory context and Summary, can a reviewer explain the
+  change and why the project needs it?
+- If the reviewer needs project context, does the introduction establish the workflow
+  and user goal before the mechanism it changes?
+- When object types permit different changes, does the text before the first
+  restricted operation explain what stays fixed and what its caller may change?
+  A label such as "built-in" or "default" does not supply that explanation.
+- For work within a named migration or initiative, does the introduction name
+  it and explain the old assumption, what the project needs instead, and which
+  part this PR changes?
 - Does the Summary cover each major change, or is one disclosed only in Risks
   or Notes? Check against the changes you identified before drafting.
+- Do shared changes affect existing callers as well as the new path? Name
+  caller-visible changes in ordering, defaults, or scope even when the PR's
+  main use case is new.
 - Does every section earn its place?
 - Is anything below the explanatory sections there because the implementer
   knows it, rather than because the reviewer needs it?
+
+### Independent source review
+
+For a complex PR, use one independent source-review pass when delegation is
+permitted and a cost-conscious review model is already approved. Complexity
+comes from the claims: differing caller or object permissions, interacting
+flags and events, or a migration across implementation layers. A large diff
+alone does not require another agent.
+
+Follow the [bounded source-review protocol](references/source-review.md).
+Use a fresh context and the collected evidence, then integrate supported fixes
+once. Keep review notes outside the PR description. If your assignment already
+is a source review, perform it directly; do not delegate again. If delegation
+or an approved model is unavailable, perform those checks yourself and state
+that the independent check did not run outside the PR text.
 
 ## Title
 
